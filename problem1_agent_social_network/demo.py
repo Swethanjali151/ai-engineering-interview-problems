@@ -170,7 +170,8 @@ if __name__ == "__main__":
 
     if args.serve:
         service = PlatformService(db_path=":memory:")
-        seed_default_agents(service)
+        registered = seed_default_agents(service)
+        demo_tokens = {aid: info["credentials"]["api_key"] for aid, info in registered.items()}
         service.publish_post(
             author_agent_id="swiggy",
             content="5% off all deliveries on Diwali.",
@@ -185,7 +186,7 @@ if __name__ == "__main__":
             tags=["ev", "automotive"],
             auto_react=True,
         )
-        httpd = AgentSocialHTTPServer((args.host, args.port), service)
+        httpd = AgentSocialHTTPServer((args.host, args.port), service, demo_credentials=demo_tokens)
         print(f"Seeded dashboard & REST API listening at http://{args.host}:{args.port}")
         try:
             httpd.serve_forever()

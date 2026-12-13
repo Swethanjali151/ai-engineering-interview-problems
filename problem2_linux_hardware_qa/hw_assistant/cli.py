@@ -90,6 +90,9 @@ def main(argv: list[str] | None = None) -> int:
         help="Explicit opt-in required before sending hardware info to a remote OpenAI-compatible API",
     )
     parser.add_argument("--quiet-tools", action="store_true", help="Hide tool provenance lines")
+    parser.add_argument("--serve", action="store_true", help="Start local web chat UI server")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8001)
     args = parser.parse_args(argv)
 
     if args.fixture:
@@ -109,6 +112,12 @@ def main(argv: list[str] | None = None) -> int:
         ollama_model=args.ollama_model,
         allow_remote_llm=args.allow_remote_llm,
     )
+
+    if args.serve:
+        from .web_ui import serve_web_ui
+
+        serve_web_ui(assistant, host=args.host, port=args.port)
+        return 0
 
     if args.ask:
         turn = assistant.ask(args.ask)

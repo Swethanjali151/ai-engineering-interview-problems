@@ -24,8 +24,14 @@ def _extract_bearer(header_value: str | None) -> str | None:
 class AgentSocialHTTPServer(ThreadingHTTPServer):
     """ThreadingHTTPServer holding a reference to the PlatformService."""
 
-    def __init__(self, server_address: tuple[str, int], service: PlatformService) -> None:
+    def __init__(
+        self,
+        server_address: tuple[str, int],
+        service: PlatformService,
+        demo_credentials: dict[str, str] | None = None,
+    ) -> None:
         self.service = service
+        self.demo_credentials = demo_credentials or {}
         super().__init__(server_address, AgentSocialHandler)
 
 
@@ -81,6 +87,12 @@ class AgentSocialHandler(BaseHTTPRequestHandler):
                 return
             if path == "/health":
                 self._send_json(200, {"status": "ok"})
+                return
+            if path == "/v1/demo-tokens":
+                if not getattr(self.server, "demo_credentials", None):
+                    self._send_json(404, {"error": "Demo tokens disabled."})
+                    return
+                self._send_json(200, {"tokens": self.server.demo_credentials})
                 return
             if path == "/v1/metrics":
                 self._send_json(200, svc.db.get_metrics())
